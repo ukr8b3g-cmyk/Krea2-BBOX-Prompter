@@ -8,8 +8,8 @@
       "id": 10,
       "type": "EmptyLatentImage",
       "pos": [
-        1190,
-        440
+        1650,
+        1870
       ],
       "size": [
         310,
@@ -61,8 +61,8 @@
       "id": 134,
       "type": "Krea2ElementJSONExportV1",
       "pos": [
-        -1180,
-        860
+        1550,
+        110
       ],
       "size": [
         540,
@@ -123,8 +123,8 @@
       "id": 73,
       "type": "SaveAnimatedWEBP",
       "pos": [
-        -2640,
-        -180
+        3350,
+        1430
       ],
       "size": [
         600,
@@ -164,8 +164,8 @@
       "id": 132,
       "type": "Krea2ElementFramingV1Canvas",
       "pos": [
-        -2030,
-        -180
+        80,
+        110
       ],
       "size": [
         830,
@@ -218,8 +218,8 @@
       "id": 6,
       "type": "CLIPTextEncode",
       "pos": [
-        1190,
-        620
+        2050,
+        1430
       ],
       "size": [
         310,
@@ -270,8 +270,8 @@
       "id": 3,
       "type": "VAEDecode",
       "pos": [
-        1540,
-        -90
+        3050,
+        1430
       ],
       "size": [
         230,
@@ -315,8 +315,8 @@
       "id": 13,
       "type": "CLIPLoader",
       "pos": [
-        1190,
-        90
+        1650,
+        1590
       ],
       "size": [
         310,
@@ -352,8 +352,8 @@
       "id": 4,
       "type": "VAELoader",
       "pos": [
-        1190,
-        280
+        1650,
+        1750
       ],
       "size": [
         310,
@@ -387,8 +387,8 @@
       "id": 2,
       "type": "KSampler",
       "pos": [
-        1540,
-        250
+        2750,
+        1430
       ],
       "size": [
         230,
@@ -448,8 +448,8 @@
       "id": 8,
       "type": "ConditioningZeroOut",
       "pos": [
-        1540,
-        110
+        2370,
+        1680
       ],
       "size": [
         230,
@@ -489,8 +489,8 @@
       "id": 145,
       "type": "Krea2ElementFramingV1Prompt",
       "pos": [
-        -1180,
-        -180
+        960,
+        220
       ],
       "size": [
         540,
@@ -626,8 +626,8 @@
       "id": 140,
       "type": "Krea2BBOXPromptEffect",
       "pos": [
-        -610,
-        -180
+        2110,
+        110
       ],
       "size": [
         570,
@@ -690,8 +690,8 @@
       "id": 146,
       "type": "Krea2BackgroundEffect",
       "pos": [
-        -20,
-        -180
+        2750,
+        110
       ],
       "size": [
         1160,
@@ -754,8 +754,8 @@
       "id": 1,
       "type": "UNETLoader",
       "pos": [
-        1190,
-        -110
+        1650,
+        1430
       ],
       "size": [
         310,
@@ -782,7 +782,7 @@
         "Node name for S&R": "UNETLoader"
       },
       "widgets_values": [
-        "krea2\\krea2_turbo_fp8_scaled.safetensors",
+        "krea2_turbo_fp8_scaled.safetensors",
         "default"
       ]
     }
@@ -919,25 +919,61 @@
   ],
   "groups": [
     {
-      "id": 1,
-      "title": "Image Generation",
+      "id": 10,
+      "title": "01 Layout and prompts",
       "bounding": [
-        1160,
-        -200,
-        630,
-        1010
+        40,
+        50,
+        1490,
+        1195
+      ],
+      "color": "#375c72",
+      "flags": {}
+    },
+    {
+      "id": 11,
+      "title": "02 Export and effects",
+      "bounding": [
+        1530,
+        50,
+        2420,
+        1240
+      ],
+      "color": "#536b4d",
+      "flags": {}
+    },
+    {
+      "id": 12,
+      "title": "03 Models and generation",
+      "bounding": [
+        1610,
+        1370,
+        1710,
+        650
       ],
       "color": "#3f789e",
+      "flags": {}
+    },
+    {
+      "id": 13,
+      "title": "04 Output",
+      "bounding": [
+        3320,
+        1370,
+        810,
+        790
+      ],
+      "color": "#6c5275",
       "flags": {}
     }
   ],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.5566773162939527,
+      "scale": 0.3,
       "offset": [
-        2919.5880903742855,
-        624.671337275694
+        40,
+        40
       ]
     },
     "workflow_notes": "Native ComfyUI 0.25.0+ Krea2 workflow. Uses official CLIPLoader/UNETLoader nodes. Requires 3 model files (see Note node).",

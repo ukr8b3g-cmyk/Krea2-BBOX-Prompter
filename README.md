@@ -2,7 +2,7 @@
 
 <img width="1722" height="868" alt="Krea2 BBOX Prompter Suite" src="https://github.com/user-attachments/assets/4da38a62-cc7d-46b9-8b78-cdad7053eac3" />
 
-[日本語はこちら](#日本語)
+[Quick start](#get-started-with-v105) · [日本語はこちら](#日本語)
 
 Krea2 BBOX Prompter Suite is a ComfyUI custom-node suite for manually placing BBOX regions and converting them into a Krea2-oriented JSON prompt.
 
@@ -10,30 +10,39 @@ Draw the layout, write a prompt for each color slot, export the result, and opti
 
 > BBOX regions are layout guidance, not strict masks. Final placement still depends on the model, prompt wording, and scene context.
 
-## Latest update — v1.0.4
+## Get started with v1.0.5
 
-- Restrict input, generation and workflow load hooks to Krea2 nodes, preventing interference with MOSS BBOX Prompter.
-- Verified save, reload and Krea2 GPU generation in ComfyUI with Krea2 alone and with both extensions enabled.
+This release bundles **Krea2 BBOX Pose Preset V1** with its pose and hand-gesture presets. Both example workflows now follow the same layout from authoring to output. [Release history](https://github.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/releases)
 
-### v1.0.3
+### 1. Install the Suite
 
-- Display and restore the Background field; editing Scene or color-slot prompts no longer clears a saved background.
-- Restrict Delete/Backspace to the focused Canvas and remove its event handlers when the node is removed.
-- Keep User size presets in the UI while sending the supported `Custom` value and saved dimensions to the backend. Old User selections migrate on load.
-- Preserve relative BBOX placement for runtime size overrides, including sources that cannot be previewed, without scaling frontend-remapped boxes twice.
-- Regression checks: 63 tests passed. The ComfyUI_test UI was checked by the user; no new GPU generation test was performed.
+Use a current ComfyUI build with Krea 2 support. In a terminal, open the ComfyUI folder and run:
 
-Restart ComfyUI after updating, then hard-refresh the browser with Ctrl + F5.
+```sh
+cd custom_nodes
+git clone https://github.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter.git Krea2-BBOX-Prompter-Suite
+```
 
-### Previous update — v1.0.2
+For an existing Git install, run `git pull` in that extension folder. If you installed **Pose Gesture V1** separately, disable the standalone extension in ComfyUI Manager. Restart ComfyUI and refresh the browser. Saved workflows use the bundled node with their existing settings. [ZIP installation and migration](INSTALL.md)
 
-- Prefer workflow Effect, prompt UI and node-size state over browser caches, including caches with newer timestamps.
-- Reset workflow cache identity after loading and cancel obsolete delayed size restoration, preserving the configured size and later manual resizing.
-- Restore the reported legacy 11-value Effect format without shifting prompt text and boolean inputs.
-- Keep custom node displays out of the Workflow Overview parameter editor, which can overwrite their canvas width.
-- Preserve the cloneable, read-only serialization fixes from v1.0.1 and existing node IDs.
+### 2. Download the models
 
-After updating, reload the ComfyUI browser with Ctrl + F5.
+Both workflows use the same three files. After opening the workflow, choose the actual files in **03 Models and generation**. If you store models in subfolders, select the entry for your own path. Set the text encoder type to `krea2`. [Comfy-Org model collection](https://huggingface.co/Comfy-Org/Krea-2)
+
+| Component | Model file | Place in | Select in |
+| --- | --- | --- | --- |
+| Krea 2 Turbo FP8 | [krea2_turbo_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Krea-2/blob/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors) | `ComfyUI/models/diffusion_models/` | **UNET Loader** |
+| Qwen3-VL 4B FP8 | [qwen3vl_4b_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Krea-2/blob/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors) | `ComfyUI/models/text_encoders/` | **CLIP Loader** |
+| Qwen-Image VAE | [qwen_image_vae.safetensors](https://huggingface.co/Comfy-Org/Krea-2/blob/main/vae/qwen_image_vae.safetensors) | `ComfyUI/models/vae/` | **VAE Loader** |
+
+### 3. Choose a workflow
+
+| Workflow | Use it for | Download |
+| --- | --- | --- |
+| **Standard** | BBOX composition, Prompt Effect and Background Effect | [JSON](https://raw.githubusercontent.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/main/workflow/Krea2-BBOX-Prompter-Suite.json) / [ZIP](https://raw.githubusercontent.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/main/workflow/Krea2-BBOX-Prompter-Suite.zip) |
+| **Pose and gestures** | The same BBOX generation workflow with **Pose Preset V1** already wired | [JSON](https://raw.githubusercontent.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/main/workflow/Krea2-BBOX-Node-Test.json) / [ZIP](https://raw.githubusercontent.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/main/workflow/Krea2-BBOX-Node-Test.zip) |
+
+Drag the JSON into ComfyUI or extract it from the ZIP first. In **01 Layout and prompts**, draw the boxes in Canvas and write each region's prompt in Prompter. In **02**, use **Krea2 BBOX Pose Preset V1** in the pose workflow to choose a target color and a preset. Check **Prompt Preview** before running. Select the models in **03 Models and generation** and run. The output is in **04 Output**.
 
 ## At a glance
 
@@ -41,6 +50,7 @@ After updating, reload the ComfyUI browser with Ctrl + F5.
 | --- | --- | --- |
 | Krea2 BBOX Canvas | Set the image size and draw colored BBOX regions | framing_data |
 | Krea2 BBOX Prompter | Write Scene, Background, Object, and Text prompts | prompt_ui_data |
+| Krea2 BBOX Pose Preset V1 | Add pose and hand-gesture text to a selected slot | prompt_ui_data, pose_text, debug_text |
 | Krea2 BBOX Export | Combine layout and prompts into Krea2 JSON | prompt_text, width, height |
 | Krea2 BBOX Prompt Effect | Append photo, art, lighting, weather, color, finish, or mood text | prompt_out, effect_text |
 | Krea2 Background Effect | Append a selected background preset or custom background text | prompt_out, background_text |
@@ -55,39 +65,6 @@ After updating, reload the ComfyUI browser with Ctrl + F5.
 - Custom Prompt Effect presets saved locally.
 - No LLM, OCR, image analysis, or automatic BBOX detection.
 - No model download is performed by this extension.
-
-## Quick start
-
-### Install from GitHub
-
-The Suite and Pose Gesture V1 are intentionally installed as two independent custom-node folders. For a new installation:
-
-    cd ComfyUI/custom_nodes
-    git clone https://github.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter.git Krea2-BBOX-Prompter-Suite
-    git clone https://github.com/ukr8b3g-cmyk/custom_nodes-krea2_bbox_pose_gesture_v1.git krea2_bbox_pose_gesture_v1_node
-
-If `krea2_bbox_pose_gesture_v1_node` already exists, keep it and do not clone it again. Pose Gesture V1 remains a separate extension, so its node ID and existing workflows are unchanged. This setup does not merge the V1 source into the Suite.
-
-For an existing Git clone:
-
-    cd ComfyUI/custom_nodes/Krea2-BBOX-Prompter-Suite
-    git pull
-
-Restart ComfyUI. If the old interface remains, hard-refresh the browser with Ctrl + F5.
-
-If you install from a ZIP, extract it once and make sure the Python files are directly inside the extension folder. Avoid a double-nested folder such as:
-
-    custom_nodes/Krea2-BBOX-Prompter-Suite/Krea2-BBOX-Prompter-Suite/
-
-### Five-minute workflow
-
-1. Add Krea2 BBOX Canvas and choose the generation size.
-2. Draw one or more BBOX regions.
-3. Add Krea2 BBOX Prompter and write Scene, Background, and slot prompts.
-4. Connect Canvas.framing_data and Prompter.prompt_ui_data to Krea2 BBOX Export.
-5. Send Export.prompt_text to Krea2 BBOX Prompt Effect or CLIP Text Encode.
-6. Connect Export.width and Export.height to EmptyLatentImage.
-7. Optionally use Krea2 Background Effect when a preset background should be appended.
 
 ### Dynamic Canvas size
 
@@ -183,21 +160,9 @@ The file is created when the first custom effect is saved.
 
 ## Output connections
 
-    Canvas.framing_data
-              |
-    Prompter.prompt_ui_data
-              v
-    Krea2 BBOX Export.prompt_text
-              |
-              v
-    Krea2 BBOX Prompt Effect.prompt_in
-              |
-              v
-    CLIP Text Encode.text
-
-Export.width and Export.height should be connected to the corresponding EmptyLatentImage inputs.
-
-Background Effect can receive a prompt string through prompt_in and returns prompt_out plus background_text.
+- **Standard** passes `Prompter.prompt_ui_data` directly to Export, then sends `Export.prompt_text` through Prompt Effect and Background Effect to CLIP Text Encode.
+- **Pose and gestures** puts Pose Preset V1 on the `prompt_ui_data` cable between Prompter and Export. It sends `Export.prompt_text` through Background Effect and Prompt Effect to CLIP Text Encode.
+- In both workflows, `Canvas.framing_data` goes directly to Export. `Export.width` and `Export.height` drive the latent size.
 
 ## Limitations and practical notes
 
@@ -222,6 +187,7 @@ Updating this extension does not remove nodes from existing workflow JSON or rew
     Krea2ElementFramingV1Canvas
     Krea2ElementFramingV1Prompt
     Krea2ElementJSONExportV1
+    Krea2BBOXPoseGestureInjectorV1
     Krea2BBOXPromptEffect
     Krea2BackgroundEffect
 
@@ -260,6 +226,8 @@ pixel keeps the original Canvas coordinates for debugging or fixed-size workflow
     web/thumbnails/*.webp
     web/thumbnails/manifest.json
     web/krea2_element_framing_v1.js
+    web/krea2_pose_gesture_live_preview.js
+    pose_gesture_presets.json
 
 Thumbnails are loaded locally. The extension does not depend on GitHub raw URLs, CDNs, or startup downloads.
 
@@ -280,30 +248,39 @@ Canvasで構図を作り、色スロットごとにプロンプトを書き、Ex
 
 > BBOXは厳密なマスクではなく、Krea2へのレイアウト補助です。最終結果はモデル・プロンプト・シーン全体の解釈に依存します。
 
-## 最新の更新 — v1.0.4
+## v1.0.5の導入と使い方
 
-- 入力・生成前・ワークフロー読込時の処理をKrea2のノードだけに限定し、MOSS BBOX Prompterとの併用時の干渉を解消。
-- Krea2単独とMOSS併用で、保存・再読込とKrea2のGPU生成を確認。
+**Krea2 BBOX Pose Preset V1** をSuiteに同梱しました。ポーズや手のジェスチャーを枠ごとに指定できます。配布ワークフロー2本も、設定から出力まで同じ配置でたどれるように整理しました。[リリース履歴](https://github.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/releases)
 
-### v1.0.3
+### 1. Suiteを導入する
 
-- Background入力欄を表示・復元し、Sceneや色スロットの編集で保存済みの背景が消える問題を修正しました。
-- Delete／Backspaceの対象をフォーカス中のCanvasに限定し、ノード削除時にイベント処理を解除します。
-- Userサイズプリセットの表示を保持し、バックエンドには対応済みの`Custom`と保存寸法を渡します。旧User選択も読み込み時に移行します。
-- 実行時だけ解決できるサイズoverrideでもBBOXの相対配置を保持し、Frontendで変換済みの座標は二重変換しません。
-- 回帰テスト63件が成功しました。ComfyUI_testの実画面はユーザー確認済みです。新たなGPU生成テストは実施していません。
+Krea 2に対応したComfyUIを使います。ターミナルでComfyUIのフォルダを開き、次を実行します。
 
-更新後はComfyUIを再起動し、ブラウザーでCtrl + F5を押してください。
+```sh
+cd custom_nodes
+git clone https://github.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter.git Krea2-BBOX-Prompter-Suite
+```
 
-### 前回の更新 — v1.0.2
+Gitで導入済みなら拡張のフォルダ内で `git pull` します。**Pose Gesture V1** を別に導入している場合は、ComfyUI Managerで別版を無効化します。ComfyUIを再起動してブラウザーを更新すると、既存ワークフローは保存済みの設定で同梱ノードを使えます。[ZIPでの導入・移行手順](INSTALL.md)
 
-- Effect・プロンプトUI・ノードサイズは、ブラウザー保存値の日時が新しくてもWorkflow内の状態を優先します。
-- 読み込み後にWorkflowの保存先IDを同期し、古い遅延サイズ復元を無効化します。保存サイズと、その後の手動リサイズを維持します。
-- 報告された旧11値形式のEffectを読み替え、プロンプトと有効／無効の値がずれる問題に対応しました。
-- Workflow Overviewのパラメータ編集がキャンバス上の表示幅を上書きしないよう、カスタム表示をその編集対象から外しました。
-- v1.0.1の複製可能・読み取り専用の保存処理と、既存ノードIDを維持します。
+### 2. モデルを用意する
 
-更新後はComfyUIのブラウザーでCtrl + F5を押してください。
+2本とも同じ3ファイルを使います。ワークフローを開いたら、**03 Models and generation** の各ローダーで自分のファイルを選びます。サブフォルダに置いている場合も、実際のパスを選べます。テキストエンコーダーの種類は `krea2` です。[Comfy-Orgのモデル一覧](https://huggingface.co/Comfy-Org/Krea-2)
+
+| 種類 | モデルファイル | 保存先 | 選ぶノード |
+| --- | --- | --- | --- |
+| Krea 2 Turbo FP8 | [krea2_turbo_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Krea-2/blob/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors) | `ComfyUI/models/diffusion_models/` | **UNET Loader** |
+| Qwen3-VL 4B FP8 | [qwen3vl_4b_fp8_scaled.safetensors](https://huggingface.co/Comfy-Org/Krea-2/blob/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors) | `ComfyUI/models/text_encoders/` | **CLIP Loader** |
+| Qwen-Image VAE | [qwen_image_vae.safetensors](https://huggingface.co/Comfy-Org/Krea-2/blob/main/vae/qwen_image_vae.safetensors) | `ComfyUI/models/vae/` | **VAE Loader** |
+
+### 3. ワークフローを選ぶ
+
+| ワークフロー | 用途 | ダウンロード |
+| --- | --- | --- |
+| **標準** | BBOXで構図を指定し、Prompt EffectやBackground Effectを使う | [JSON](https://raw.githubusercontent.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/main/workflow/Krea2-BBOX-Prompter-Suite.json) / [ZIP](https://raw.githubusercontent.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/main/workflow/Krea2-BBOX-Prompter-Suite.zip) |
+| **ポーズ・ジェスチャー** | **Pose Preset V1** まで配線済み。枠ごとにポーズや手の動きを指定する | [JSON](https://raw.githubusercontent.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/main/workflow/Krea2-BBOX-Node-Test.json) / [ZIP](https://raw.githubusercontent.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/main/workflow/Krea2-BBOX-Node-Test.zip) |
+
+JSONをComfyUIの画面にドラッグします。ZIPを選んだ場合は先に展開してください。**01 Layout and prompts** のCanvasで枠を描き、Prompterで各枠の文章を入力します。ポーズ版では **02** の **Krea2 BBOX Pose Preset V1** で対象色とプリセットを選び、**Prompt Preview** で確認します。**03 Models and generation** でモデルを選んで実行すると、**04 Output** に生成結果が出ます。
 
 ## できること
 
@@ -318,15 +295,7 @@ Canvasで構図を作り、色スロットごとにプロンプトを書き、Ex
 - カスタム効果プリセットの保存
 - LLM、OCR、画像解析、自動BBOX検出なし
 
-## 最短の使い方
-
-1. Krea2 BBOX Canvasで画像サイズを決めます。
-2. CanvasにBBOXを描きます。
-3. Krea2 BBOX PrompterでScene、Background、各スロットのプロンプトを書きます。
-4. CanvasとPrompterをKrea2 BBOX Exportへ接続します。
-5. Export.prompt_textをPrompt EffectまたはCLIP Text Encodeへ接続します。
-6. Export.width / heightをEmptyLatentImageへ接続します。
-7. 必要ならBackground Effectで背景プリセットを追加します。
+## Canvasとプロンプトの設定
 
 ### Canvasサイズの動的入力
 
@@ -360,22 +329,11 @@ Prompt Effectは写真・アート・照明などの方向性を追加します�
 
 Background Effectは背景専用の別ノードです。web/background_presets.jsonの592件から選び、prompt_inへ背景文を追加します。BBOX JSON自体は変更しません。
 
-### インストール
+## 主な配線
 
-SuiteとPose Gesture V1は、衝突を避けるため別々のカスタムノードとして導入します。新規導入時は以下を実行してください。
-
-    cd ComfyUI/custom_nodes
-    git clone https://github.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter.git Krea2-BBOX-Prompter-Suite
-    git clone https://github.com/ukr8b3g-cmyk/custom_nodes-krea2_bbox_pose_gesture_v1.git krea2_bbox_pose_gesture_v1_node
-
-すでに`krea2_bbox_pose_gesture_v1_node`がある場合は、そのまま使用し、再cloneや削除は行いません。Pose Gesture V1はSuiteへ取り込まず独立した拡張として読み込まれるため、ノードIDと既存ワークフローは変更されません。
-
-既存のGitクローンを更新：
-
-    cd ComfyUI/custom_nodes/Krea2-BBOX-Prompter-Suite
-    git pull
-
-ComfyUIを再起動し、古いUIが残る場合はブラウザーでCtrl + F5を押します。ZIPの場合は一度だけ展開し、フォルダが二重にならないようにしてください。
+- **標準**では `Prompter.prompt_ui_data` をExportに直接渡します。 `Export.prompt_text` はPrompt Effect、Background Effect、CLIP Text Encodeの順につながります。
+- **ポーズ・ジェスチャー**では、PrompterとExportの間にPose Preset V1を挟みます。 `Export.prompt_text` はBackground Effect、Prompt Effect、CLIP Text Encodeの順につながります。
+- 両方とも、 `Canvas.framing_data` はExportに直接つなぎ、 `Export.width` と `Export.height` を潜在画像のサイズに使います。
 
 ## 制限
 
@@ -398,6 +356,7 @@ Prompt EffectとBackground Effectの見本画像は表示専用のローカル�
     Krea2ElementFramingV1Canvas
     Krea2ElementFramingV1Prompt
     Krea2ElementJSONExportV1
+    Krea2BBOXPoseGestureInjectorV1
     Krea2BBOXPromptEffect
     Krea2BackgroundEffect
 
@@ -411,6 +370,8 @@ Prompt EffectとBackground Effectの見本画像は表示専用のローカル�
     web/thumbnails/*.webp
     web/thumbnails/manifest.json
     web/krea2_element_framing_v1.js
+    web/krea2_pose_gesture_live_preview.js
+    pose_gesture_presets.json
     user_presets/prompt_effect_custom_presets.json
 
 ### 座標
@@ -423,17 +384,17 @@ normalized_1000はCanvas座標を0～1000へ正規化します。pixelは元の�
 
 ## Registry metadata and distribution
 
-`pyproject.toml` identifies the Comfy Registry package as `krea2-bbox-prompter`, version `1.0.2`, with PublisherId `ukr8b3g-cmyk`. Stable GitHub Releases trigger the guarded Registry publication workflow. Package upload and Registry moderation are separate; check the version's Registry status before assuming it is Active.
+`pyproject.toml` identifies the Comfy Registry package as `krea2-bbox-prompter`, version `1.0.5`, with PublisherId `ukr8b3g-cmyk`. Stable GitHub Releases trigger the guarded Registry publication workflow. Package upload and Registry moderation are separate; check the version's Registry status before assuming it is Active.
 
-The suite runs inside an existing ComfyUI environment. Its Python node logic uses the standard library; the custom-preset routes use ComfyUI's `PromptServer` and its `aiohttp` dependency. No extra Python packages, `torch` reinstall, or model download is required by this suite. Pose Gesture V1 and ComfyUI-Custom-Scripts are separate extensions and are not bundled.
+The suite runs inside an existing ComfyUI environment. Its Python node logic uses the standard library. The preset routes use ComfyUI's `PromptServer` and its `aiohttp` dependency. ComfyUI-Custom-Scripts is an optional separate extension.
 
 `.comfyignore` excludes user-created `user_presets/`, caches, tests, development documentation, and duplicate workflow ZIPs from the Registry archive. Runtime Python files, all of `web/` (JavaScript, preset JSON, manifest, and thumbnails), and workflow JSON examples remain included. Back up your local `user_presets/` before replacing or removing an installation folder.
 
 ### Registry・配布設定
 
-RegistryのノードIDは`krea2-bbox-prompter`、パッケージ版は`1.0.2`、PublisherIdは`ukr8b3g-cmyk`です。正式なGitHub Releaseの公開後に、重複公開を防ぐ検証付きのRegistry公開処理が動きます。アップロードとRegistry審査は別の状態なので、ActiveかどうかはRegistryの当該バージョンで確認してください。
+RegistryのノードIDは`krea2-bbox-prompter`、パッケージ版は`1.0.5`、PublisherIdは`ukr8b3g-cmyk`です。正式なGitHub Releaseの公開後に、重複公開を防ぐ検証付きのRegistry公開処理が動きます。公開状況はRegistryの当該バージョンで確認できます。
 
-既存のComfyUI環境で動作し、カスタムプリセット用ルートはComfyUIの`PromptServer`と`aiohttp`を使います。このSuiteのために追加パッケージや`torch`を再インストールする必要はありません。Pose Gesture V1とComfyUI-Custom-Scriptsは別拡張で、同梱しません。
+既存のComfyUI環境で動作し、プリセット用ルートはComfyUIの`PromptServer`と`aiohttp`を使います。ComfyUI-Custom-Scriptsは任意の別拡張です。
 
 `user_presets/`はユーザー作成データのため配布対象外です。インストールフォルダを置換・削除する前にバックアップしてください。実行に必要なPython、`web/`以下のJS・JSON・画像は配布対象に残します。
 
@@ -441,9 +402,13 @@ RegistryのノードIDは`krea2-bbox-prompter`、パッケージ版は`1.0.2`、
 
 Original code and documentation by ukr8b3g-cmyk are available under the [MIT License](LICENSE).
 
+The bundled Pose Gesture V1 code, interface, and preset data are covered by the same MIT License. [Pose Gesture V1 source and notices](https://github.com/ukr8b3g-cmyk/custom_nodes-krea2_bbox_pose_gesture_v1/blob/main/NOTICE.md)
+
 Third-party software, models, assets, and separately installed extensions retain their own licenses and terms; this repository does not relicense them under MIT. In particular, ComfyUI and the optional ComfyUI-Custom-Scripts autocomplete integration are external components. Krea2 model/service terms are separate from this extension's license.
 
 ukr8b3g-cmykによる自作コード・ドキュメントは[MIT License](LICENSE)です。第三者のソフトウェア・モデル・素材・別途導入する拡張には、それぞれのライセンス・利用条件が適用されます。本リポジトリのMIT表記でそれらを再許諾するものではありません。
+
+同梱のPose Gesture V1のコード・画面・プリセットデータにも同じMITライセンスが適用されます。[Pose Gesture V1の出典とライセンス範囲](https://github.com/ukr8b3g-cmyk/custom_nodes-krea2_bbox_pose_gesture_v1/blob/main/NOTICE.md)
 
 ## Repository
 

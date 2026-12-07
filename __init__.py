@@ -1,7 +1,16 @@
 import json
 from pathlib import Path
 
-from .nodes_element_framing import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
+from . import nodes_element_framing, nodes_pose_gesture_injector
+
+NODE_CLASS_MAPPINGS = {
+    **nodes_element_framing.NODE_CLASS_MAPPINGS,
+    **nodes_pose_gesture_injector.NODE_CLASS_MAPPINGS,
+}
+NODE_DISPLAY_NAME_MAPPINGS = {
+    **nodes_element_framing.NODE_DISPLAY_NAME_MAPPINGS,
+    **nodes_pose_gesture_injector.NODE_DISPLAY_NAME_MAPPINGS,
+}
 
 WEB_DIRECTORY = './web'
 
@@ -41,6 +50,13 @@ def _write_effect_presets(presets):
 try:
     from aiohttp import web
     from server import PromptServer
+
+    @PromptServer.instance.routes.get("/krea2_bbox_suite/pose_gesture/presets")
+    async def krea2_get_pose_gesture_presets(request):
+        return web.json_response({
+            **nodes_pose_gesture_injector.LIBRARY,
+            "categories": nodes_pose_gesture_injector.PRESETS_BY_CATEGORY_DISPLAY,
+        })
 
     @PromptServer.instance.routes.get("/krea2_bbox_prompt_effect/custom_presets")
     async def krea2_get_custom_effect_presets(request):
