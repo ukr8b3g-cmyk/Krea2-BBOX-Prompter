@@ -3968,6 +3968,8 @@ const I18N = {
     showBoxes: "◉ Show Boxes",
     hideBoxes: "◎ Hide Boxes",
     drawBox: "▭ Draw Box",
+    selectBox: "Select box",
+    selectBoxHelp: "Right-click to select a box, including covered boxes.",
     resetCanvas: "Reset Canvas",
     latentSize: "LATENT SIZE",
     compositionGuide: "COMPOSITION GUIDE",
@@ -4025,6 +4027,8 @@ const I18N = {
     showBoxes: "◉ ボックス表示",
     hideBoxes: "◎ ボックス非表示",
     drawBox: "▭ ボックス作成",
+    selectBox: "枠を選択",
+    selectBoxHelp: "右クリックで、重なって隠れた枠も選べます。",
     resetCanvas: "リセット",
     latentSize: "ラテントサイズ",
     compositionGuide: "構図ガイド",
@@ -5162,6 +5166,12 @@ function button(text, title) {
 
 function ensureStyle() {
   const existingStyle = document.getElementById("krea2-bbox-prompter-suite-style-v1");
+  const boxMenuCss = `
+    .k2cf-box-menu{position:fixed;z-index:10000;min-width:min(150px,calc(100vw - 8px));max-width:calc(100vw - 8px);max-height:60vh;overflow:auto;box-sizing:border-box;padding:4px;background:#222;border:1px solid #555;border-radius:6px;box-shadow:0 3px 12px #0008}
+    .k2cf-box-menu button{display:block;width:100%;padding:6px 10px;text-align:left;white-space:nowrap;font:12px sans-serif;color:#eee;background:transparent;border:0;border-left:4px solid var(--box-color);cursor:pointer}
+    .k2cf-box-menu button:hover,.k2cf-box-menu button[aria-checked="true"]{background:#383838}
+    .k2cf-box-menu button:focus-visible{outline:1px solid #35d0c8;outline-offset:-2px}
+  `;
   const effectSizeCss = `.k2fx-sizebar{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:-4px;color:#aaa;font-size:10.5px}.k2fx-sizebar input{width:110px;accent-color:#35d0c8}.k2fx-sizebar output{width:36px;text-align:right;color:#ddd}`;
   const effectStyleBoostCss = `/* k2fx-styleboost-toggle-v2 */.k2fx-styleboost{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:-2px;color:#aaa;font-size:10.5px}.k2fx-styleboost-label{color:#35d0c8;font-weight:700;margin-right:2px}.k2fx-boost-toggle{display:flex;align-items:center;gap:5px;color:#bbb;font-size:11px;white-space:nowrap;cursor:pointer}.k2fx-boost-toggle input{display:none}.k2fx-boost-switch{width:32px;height:17px;border-radius:99px;background:#444;border:1px solid #666;position:relative;display:inline-block;box-sizing:border-box}.k2fx-boost-switch::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;left:1px;top:1px;background:#bbb;transition:left .12s ease,background .12s ease}.k2fx-boost-toggle input:checked + .k2fx-boost-switch{background:#138f8b;border-color:#35d0c8}.k2fx-boost-toggle input:checked + .k2fx-boost-switch::after{left:16px;background:#fff}.k2fx-boost-toggle.active{color:#fff}`;
   const effectTextareaResizeCss = `/* k2fx-textarea-resize-v3 */.k2fx-textarea-box{position:relative;display:block;min-width:0}.k2fx-textarea-box textarea{display:block;width:100%;resize:none!important;max-height:360px}.k2fx-preview,.k2fx-custom{max-height:360px}.k2fx-preview{min-height:42px}.k2fx-custom{min-height:70px}.k2fx-resize-grip{position:absolute;right:4px;bottom:4px;width:16px;height:16px;cursor:nwse-resize;z-index:3;border-radius:3px}.k2fx-resize-grip::before{content:"";position:absolute;right:3px;bottom:3px;width:8px;height:8px;border-right:2px solid #777;border-bottom:2px solid #777}.k2fx-resize-grip:hover::before{border-color:#35d0c8}`;
@@ -5176,6 +5186,7 @@ function ensureStyle() {
     if (!existingStyle.textContent.includes("k2fx-textarea-resize-v3")) existingStyle.textContent += effectTextareaResizeCss;
     if (!existingStyle.textContent.includes("k2cf-slot-body,.k2cf-slot-side,.k2cf-panel")) existingStyle.textContent += panCursorCss;
     if (!existingStyle.textContent.includes(".k2cf-size-label")) existingStyle.textContent += externalSizeCss;
+    if (!existingStyle.textContent.includes(".k2cf-box-menu")) existingStyle.textContent += boxMenuCss;
     if (!existingStyle.textContent.includes("--k2fx-thumb-w")) {
       existingStyle.textContent += `.k2fx-grid{grid-template-columns:repeat(auto-fill,minmax(calc(var(--k2fx-thumb-w, 110px) + 12px),1fr))}.k2fx-thumb{width:var(--k2fx-thumb-w, 110px);height:calc(var(--k2fx-thumb-w, 110px) * .6667);max-width:100%}`;
     }
@@ -5248,6 +5259,7 @@ function ensureStyle() {
     .k2fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--k2fx-thumb-w, 110px) + 12px),1fr));gap:7px}.k2fx-card{background:#1b1b1b;border:1px solid #3a3a3a;border-radius:8px;padding:6px;cursor:pointer;min-width:0}.k2fx-card:hover{border-color:#888}.k2fx-card.active{border-color:#35d0c8;box-shadow:0 0 0 1px rgba(53,208,200,.45) inset}.k2fx-custom-notice{grid-column:1/-1;border:1px dashed #3a3a3a;border-radius:8px;padding:12px;color:#aaa;background:#181818;font-size:12px}.k2fx-thumb{width:var(--k2fx-thumb-w, 110px);height:calc(var(--k2fx-thumb-w, 110px) * .6667);border-radius:7px;border:1px solid #333;background:linear-gradient(135deg,#1e1e1e,#4b4b4b);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800;letter-spacing:.03em;margin:0 auto 6px;max-width:100%}.k2fx-thumb.has-img{color:transparent;text-shadow:none}.k2fx-thumb.has-img::after{content:""}.k2fx-card[data-tone="Strong"] .k2fx-thumb{background:linear-gradient(135deg,#050505,#dcdcdc)}.k2fx-card[data-tone="Soft"] .k2fx-thumb{background:linear-gradient(135deg,#777,#eee)}.k2fx-card[data-tone="Analog"] .k2fx-thumb{background:linear-gradient(135deg,#3a2f24,#c0a777)}.k2fx-card[data-tone="Dramatic"] .k2fx-thumb{background:linear-gradient(135deg,#0b0c10,#8d6d42)}
     .k2fx-name{font-weight:700;font-size:12px;color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k2fx-desc{color:#aaa;font-size:10.5px;line-height:1.25;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.k2fx-footer{display:flex;flex-direction:column;gap:6px}.k2fx-footer:not(.show){display:none}.k2fx-custom{display:block;width:100%;min-height:70px;resize:none;background:#151515;color:#eee;border:1px solid #444;border-radius:6px;padding:7px;box-sizing:border-box;font:11px monospace}.k2fx-preview{display:block;width:100%;min-height:42px;max-height:240px;resize:none;background:#151515;border:1px solid #333;border-radius:7px;color:#aaa;font:10.5px monospace;padding:7px;box-sizing:border-box;overflow:auto;white-space:pre-wrap;user-select:text}.k2fx-custom-presetbar{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.k2fx-custom-presetbar label{color:#35d0c8;font-weight:700;font-size:11px}.k2fx-custom-presetbar select{flex:1 1 150px;min-width:120px;background:#202020;color:#eee;border:1px solid #555;border-radius:5px;padding:3px 5px}.k2fx-custom-presetbar button{background:#2b2b2b;color:#eee;border:1px solid #555;border-radius:5px;padding:3px 7px;cursor:pointer;font-size:11px}.k2fx-custom-presetbar button:hover{border-color:#35d0c8}
     ${effectTextareaResizeCss}
+    ${boxMenuCss}
   `;
   document.head.appendChild(style);
 }
@@ -6153,6 +6165,7 @@ function setupCanvasNode(node) {
     showBtn.textContent = state.hideBoxes ? tr(lang, "hideBoxes") : tr(lang, "showBoxes");
     drawBtn.textContent = tr(lang, "drawBox");
     resetCanvasBtn.textContent = tr(lang, "resetCanvas");
+    overlay.title = tr(lang, "selectBoxHelp");
     const headers = wrap.querySelectorAll("h4");
     if (headers[0]) headers[0].textContent = tr(lang, "latentSize");
     if (headers[1]) headers[1].textContent = tr(lang, "cameraSettings");
@@ -6744,6 +6757,15 @@ function setupCanvasNode(node) {
     overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
     if (state.hideBoxes) return;
     for (const b of state.boxes) drawBox(b, b.id === state.selectedId);
+    const selected = state.boxes.find(b => b.id === state.selectedId);
+    if (selected) {
+      const [x1, y1, x2, y2] = normBox(selected);
+      overlayCtx.save();
+      overlayCtx.strokeStyle = "#fff";
+      overlayCtx.lineWidth = 2;
+      overlayCtx.strokeRect(x1 - 3, y1 - 3, x2 - x1 + 6, y2 - y1 + 6);
+      overlayCtx.restore();
+    }
     if (state.drawing) drawBox(state.drawing, true);
   }
   function drawBox(b, selected=false) {
@@ -6758,11 +6780,13 @@ function setupCanvasNode(node) {
     overlayCtx.restore();
   }
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-  function point(ev) {
+  function point(ev, bounded = true) {
     const r = overlay.getBoundingClientRect();
+    const x = (ev.clientX - r.left) * overlay.width / Math.max(r.width, 1);
+    const y = (ev.clientY - r.top) * overlay.height / Math.max(r.height, 1);
+    if (!bounded) return {x, y};
     const f = frameBounds();
-    return { x: clamp((ev.clientX-r.left)*overlay.width/Math.max(r.width,1), f.minX, f.maxX),
-             y: clamp((ev.clientY-r.top)*overlay.height/Math.max(r.height,1), f.minY, f.maxY) };
+    return {x: clamp(x, f.minX, f.maxX), y: clamp(y, f.minY, f.maxY)};
   }
   function frameBounds() {
     const [w, h] = currentSize();
@@ -6821,8 +6845,10 @@ function setupCanvasNode(node) {
     sync(); drawOverlay();
   }
   function hitTest(p) {
-    for (let i=state.boxes.length-1;i>=0;i--) {
-      const b=state.boxes[i], [x1,y1,x2,y2]=normBox(b);
+    const ordered = state.boxes.slice().reverse();
+    ordered.sort((a, b) => Number(b.id === state.selectedId) - Number(a.id === state.selectedId));
+    for (const b of ordered) {
+      const [x1,y1,x2,y2]=normBox(b);
       if (Math.abs(p.x-x2)<=24 && Math.abs(p.y-y1)<=24) return { box:b, handle:"delete" };
       const near=14, handles={nw:[x1,y1],ne:[x2,y1],sw:[x1,y2],se:[x2,y2]};
       for (const [handle,[hx,hy]] of Object.entries(handles)) if (Math.abs(p.x-hx)<=near && Math.abs(p.y-hy)<=near) return {box:b,handle};
@@ -6830,6 +6856,75 @@ function setupCanvasNode(node) {
     }
     return null;
   }
+  let boxMenu;
+  let boxMenuListeners;
+  function closeBoxMenu() {
+    boxMenuListeners?.abort();
+    boxMenu?.remove();
+    boxMenu = null;
+  }
+  overlay.addEventListener("contextmenu", ev => {
+    closeBoxMenu();
+    if (state.hideBoxes || state.drawing || state.moving || state.resizing) return;
+    const {x, y} = point(ev, false);
+    const hits = state.boxes.map((box, index) => ({box, index})).reverse().filter(({box}) => {
+      const [x1, y1, x2, y2] = normBox(box);
+      return x >= x1 && x <= x2 && y >= y1 && y <= y2;
+    });
+    if (!hits.length) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    const menu = document.createElement("div");
+    boxMenu = menu;
+    menu.className = "k2cf-box-menu";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", tr(resolveLang(controls.ui_language?.value || "Auto"), "selectBox"));
+    const items = hits.map(({box, index}) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.setAttribute("role", "menuitemradio");
+      item.setAttribute("aria-checked", String(box.id === state.selectedId));
+      item.style.setProperty("--box-color", colorFor(box.slot));
+      item.textContent = `#${index + 1} · ${String(box.slot || "").toUpperCase()}`;
+      item.addEventListener("click", () => {
+        state.selectedId = box.id;
+        closeBoxMenu();
+        drawOverlay();
+        overlay.focus({preventScroll: true});
+      });
+      menu.append(item);
+      return item;
+    });
+    menu.addEventListener("keydown", event => {
+      if (!["Escape", "ArrowDown", "ArrowUp"].includes(event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === "Escape") {
+        closeBoxMenu();
+        overlay.focus({preventScroll: true});
+      } else {
+        const index = items.indexOf(document.activeElement);
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        items[(index + step + items.length) % items.length].focus();
+      }
+    });
+    boxMenuListeners = new AbortController();
+    const {signal} = boxMenuListeners;
+    document.addEventListener("pointerdown", event => {
+      if (!menu.contains(event.target)) closeBoxMenu();
+    }, {capture: true, signal});
+    window.addEventListener("blur", closeBoxMenu, {signal});
+    document.addEventListener("visibilitychange", closeBoxMenu, {signal});
+    menu.addEventListener("focusout", event => {
+      if (event.relatedTarget && !menu.contains(event.relatedTarget)) closeBoxMenu();
+    });
+    document.body.append(menu);
+    const rect = menu.getBoundingClientRect();
+    menu.style.left = `${clamp(ev.clientX, 4, window.innerWidth - rect.width - 4)}px`;
+    menu.style.top = `${clamp(ev.clientY, 4, window.innerHeight - rect.height - 4)}px`;
+    (items.find(item => item.getAttribute("aria-checked") === "true") || items[0]).focus();
+  });
   overlay.addEventListener("pointerdown", (ev)=>{
     if(ev.button!==0)return; ev.preventDefault(); ev.stopPropagation(); overlay.setPointerCapture(ev.pointerId);
     const p=point(ev), hit=hitTest(p);
@@ -6861,6 +6956,7 @@ function setupCanvasNode(node) {
   });
 
   function hydrateCanvasFromWidgets() {
+    closeBoxMenu();
     isHydrating = true;
     const savedState = k2cfBestSavedState(node, "canvas");
     if (savedState) applyConfiguredValuesToWidgets(node, CANVAS_WIDGETS, savedState.widgets_values);
@@ -6955,6 +7051,7 @@ function setupCanvasNode(node) {
 
   const oldResize=node.onResize; node.onResize=function(){ const r = oldResize?.apply(this,arguments); scheduleCanvasRefresh(false); return r; };
   const oldRemoved=node.onRemoved; node.onRemoved=function(){
+    closeBoxMenu();
     removeCanvasDeleteHandler();
     clearInterval(externalPreviewTimer);
     canvasResizeObserver?.disconnect();

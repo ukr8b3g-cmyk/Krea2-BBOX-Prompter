@@ -44,6 +44,8 @@ Both workflows use the same three files. After opening the workflow, choose the 
 
 Drag the JSON into ComfyUI or extract it from the ZIP first. In **01 Layout and prompts**, draw the boxes in Canvas and write each region's prompt in Prompter. In **02**, use **Krea2 BBOX Pose Preset V1** in the pose workflow to choose a target color and a preset. Check **Prompt Preview** before running. Select the models in **03 Models and generation** and run. The output is in **04 Output**.
 
+On the Canvas, right-click where boxes overlap and choose a box by color and number. Drag the selected box to move it.
+
 ## At a glance
 
 | Node | Purpose | Main output |
@@ -281,6 +283,8 @@ Gitで導入済みなら拡張のフォルダ内で `git pull` します。**Pos
 | **ポーズ・ジェスチャー** | **Pose Preset V1** まで配線済み。枠ごとにポーズや手の動きを指定する | [JSON](https://raw.githubusercontent.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/main/workflow/Krea2-BBOX-Node-Test.json) / [ZIP](https://raw.githubusercontent.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter/main/workflow/Krea2-BBOX-Node-Test.zip) |
 
 JSONをComfyUIの画面にドラッグします。ZIPを選んだ場合は先に展開してください。**01 Layout and prompts** のCanvasで枠を描き、Prompterで各枠の文章を入力します。ポーズ版では **02** の **Krea2 BBOX Pose Preset V1** で対象色とプリセットを選び、**Prompt Preview** で確認します。**03 Models and generation** でモデルを選んで実行すると、**04 Output** に生成結果が出ます。
+
+Canvasで枠が重なった場所を右クリックし、色と番号で枠を選びます。選んだ枠はドラッグで動かせます。
 
 ## できること
 
