@@ -5790,7 +5790,7 @@ function setupEffectNode(node, options = {}) {
   }
   async function loadCustomEffectPresets(selected = "") {
     try {
-      const res = await fetch(EFFECT_CUSTOM_PRESET_API, {cache: "no-store"});
+      const res = await app.api.fetchApi(EFFECT_CUSTOM_PRESET_API, {cache: "no-store"});
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       customEffectPresets = Array.isArray(data.presets) ? data.presets : [];
@@ -5815,7 +5815,7 @@ function setupEffectNode(node, options = {}) {
     if (exists && !confirm(`Preset "${name}" already exists.\nOverwrite it?`)) return;
     let data = null;
     try {
-      const res = await fetch(EFFECT_CUSTOM_PRESET_API, {
+      const res = await app.api.fetchApi(EFFECT_CUSTOM_PRESET_API, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({name, text}),
@@ -5833,7 +5833,7 @@ function setupEffectNode(node, options = {}) {
   async function deleteCustomEffectPreset() {
     const name = customPresetSelect.value || "";
     if (!name) return;
-    const res = await fetch(`${EFFECT_CUSTOM_PRESET_API}/delete`, {
+    const res = await app.api.fetchApi(`${EFFECT_CUSTOM_PRESET_API}/delete`, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({name}),

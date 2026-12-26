@@ -48,6 +48,7 @@ function harness() {
     getComputedStyle: () => ({ height: "125px", width: "500px", getPropertyValue: () => "" }),
     fetch: async () => ({ ok: true, json: async () => ({ presets: [] }) }), Image: class {},
   });
+  app.api = { fetchApi: (path, options) => context.fetch("/base/api" + path, options) };
   vm.runInContext(source, context);
   vm.runInContext("k2cfAttachPyssssAutocomplete = () => {};", context);
   function node(kind, values = {}) {
@@ -68,6 +69,27 @@ function harness() {
   const canvas = (extra = {}) => node("canvas", { width: 1024, height: 1024, preset: "Custom", layout_data: JSON.stringify({ boxes: [] }), ...extra });
   return { node, canvas, app, document, Element, walk, widget, context, frames };
 }
+
+test("custom preset operations use the host client and preserve method and payload", async () => {
+  const calls = [];
+  const ctx = vm.createContext({
+    app: { api: { fetchApi: async (path, opts) => {
+      calls.push([path, opts.method || "GET", opts.body && JSON.parse(opts.body)]);
+      return {ok: true, json: async () => ({presets: []})};
+    } } },
+    customPresetSelect: {value: "", options: []}, custom: {value: "a backdrop"},
+    refreshCustomPresetSelect() {}, customEffectPresets: [], prompt: () => "fixture",
+  });
+  const api = source.match(/^const EFFECT_CUSTOM_PRESET_API = .*;$/m)[0];
+  const handlers = source.slice(source.indexOf("  async function loadCustomEffectPresets("), source.indexOf("  function selectPreset(name)", source.indexOf("  async function loadCustomEffectPresets(")));
+  vm.runInContext(api + "\n" + handlers, ctx);
+  await ctx.saveCustomEffectPreset();
+  ctx.customPresetSelect.value = "fixture";
+  await ctx.deleteCustomEffectPreset();
+  const base = "/krea2_bbox_prompt_effect/custom_presets";
+  assert.deepEqual(calls, [[base, "POST", {name: "fixture", text: "a backdrop"}],
+    [base, "GET", undefined], [base + "/delete", "POST", {name: "fixture"}]]);
+});
 
 test("background stays visible and survives edits, serialization values and rehydration", () => {
   const h = harness();

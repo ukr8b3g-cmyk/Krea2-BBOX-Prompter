@@ -231,8 +231,8 @@ for (const backgroundOnly of [false, true]) {
       k2fxExternalBackgroundPresets: [], k2fxEffectPresets: () => presets, k2fxThumbnailUrls: () => ["/thumb.png"],
       k2fxLoadBackgroundPresets: () => presetsReady, Image: class {}, stop() {}, hideWidget() {},
       k2cfAttachPyssssAutocomplete() {}, installNodePersistenceHooks() {}, option: () => new Element("option"),
-      fetch: async () => ({ ok: true, json: async () => ({ presets: [] }) }),
     });
+    c.app.api = { fetchApi: async () => ({ ok: true, json: async () => ({ presets: [] }) }) };
     vm.runInContext(extract("setupEffectNode"), c);
     const node = installConfigure(c, "Effect");
     Object.assign(node, { id: 140, graph: c.app.graph, properties: {}, widgets: names.map((name, i) => ({ name, value: effectValues("Realistic Photo")[i] })), addDOMWidget() {} });

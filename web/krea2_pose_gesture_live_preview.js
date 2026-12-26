@@ -258,7 +258,7 @@ function attachPreviewResizePersistence(node, preview) {
 }
 
 function fetchPresetPayload() {
-  return fetch(PRESET_URL, { cache: "no-store" })
+  return app.api.fetchApi(PRESET_URL, { cache: "no-store" })
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))));
 }
 
